@@ -214,12 +214,6 @@ streamlit run streamlit_app.py
 
 ---
 
-## License
-
-This project is licensed under the MIT License.
-
----
-
 ## Author
 
 Siddhant Thete
