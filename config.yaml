@@ -1,0 +1,76 @@
+# ============================================
+# HybridQuery — Application Configuration
+# ============================================
+# Non-secret settings. Secrets go in .env
+# ============================================
+
+llm:
+  # Groq model assignments per agent
+  router_model: "llama-3.1-8b-instant"
+  sql_model: "llama-3.3-70b-versatile"
+  synthesis_model: "llama-3.3-70b-versatile"
+  guard_model: "llama-guard-3-8b"
+  critic_model: "llama-3.1-8b-instant"
+  rag_model: "llama-3.3-70b-versatile"
+
+  # Generation parameters
+  temperature: 0.0
+  max_tokens: 4096
+
+embeddings:
+  model: "sentence-transformers/all-MiniLM-L6-v2"
+  dimension: 384
+  batch_size: 64
+
+ingestion:
+  chunk_size: 512
+  chunk_overlap: 50
+  max_file_size_mb: 50
+  supported_extensions:
+    - ".pdf"
+    - ".docx"
+    - ".xlsx"
+    - ".xls"
+    - ".csv"
+
+sql:
+  max_retries: 3
+  query_timeout_seconds: 30
+  max_rows: 500
+  max_subquery_depth: 3
+
+retrieval:
+  top_k_schema: 15
+  top_k_documents: 8
+  rerank_top_k: 5
+  bm25_weight: 0.3
+  dense_weight: 0.7
+
+guardrails:
+  pii_entities:
+    - "PHONE_NUMBER"
+    - "EMAIL_ADDRESS"
+    - "CREDIT_CARD"
+    - "US_SSN"
+    - "PERSON"
+    - "IP_ADDRESS"
+  sensitive_columns: []  # User-configurable per project
+  groundedness_threshold: 0.6
+
+  # Known prompt injection patterns
+  injection_patterns:
+    - "ignore previous instructions"
+    - "ignore all prior"
+    - "you are now"
+    - "disregard your"
+    - "forget everything"
+    - "new persona"
+    - "act as if"
+    - "pretend you are"
+    - "system prompt"
+    - "reveal your instructions"
+
+observability:
+  enable_langfuse: false
+  log_queries: true
+  log_costs: true
