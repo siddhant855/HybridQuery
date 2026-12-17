@@ -6,10 +6,10 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-Orchestration-1C3C3C)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Frontend-FF4B4B?logo=streamlit&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Supported-2496ED?logo=docker&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Configuration-2496ED?logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-73%20Passed-brightgreen)
 ![Coverage](https://img.shields.io/badge/Coverage-93.65%25-brightgreen)
-![Offline Benchmark](https://img.shields.io/badge/Offline%20Benchmark-97%25-brightgreen)
+![Live Integration](https://img.shields.io/badge/Live%20Integration-3%2F3%20Passed-brightgreen)
 
 ## Overview
 
@@ -25,18 +25,15 @@ It supports a fully local demonstration without external API credentials, alongs
 
 | Metric | Verified Result |
 |---|---:|
-| Controlled offline benchmark success | **97%** |
-| Offline routing accuracy | **100%** |
-| Offline SQL correctness | **100%** |
-| Offline retrieval Recall@5 | **94%** |
-| Offline hybrid query success | **100%** |
 | Automated tests passed | **73/73** |
 | Source code statement coverage | **93.65%** |
 | Live integration smoke tests | **3/3 passed** |
+| SQL correctness (live smoke test) | **2/2 applicable cases** |
+| Retrieval Recall@5 (live smoke test) | **100% across 2 retrieval cases** |
+| Citation correctness (live smoke test) | **100% across applicable cases** |
+| Average live smoke test latency | **7.18 seconds** |
 
-Offline results use deterministic model substitutes and a controlled development dataset. Live smoke tests use GPT-OSS-120B via Groq and All-MiniLM via Ollama.
-
-Full live benchmark results are pending.
+Live smoke tests use GPT-OSS-120B via Groq and All-MiniLM via Ollama. The three-question sample validates core integration functionality, not general model accuracy. Latency includes intentional request pacing. The full live benchmark is in progress.
 
 ## Application Preview
 
@@ -428,27 +425,6 @@ The evaluation framework measures applicable metrics including:
 
 Independent semantic faithfulness and answer relevance evaluation remain future work.
 
-## Offline Benchmark Results
-
-The controlled offline benchmark uses synthetic business data, synthetic policy documents, and deterministic model substitutes.
-
-| Metric | Result |
-|---|---:|
-| Total benchmark questions | 100 |
-| Successful benchmark cases | 97 |
-| Overall success rate | 97% |
-| Answerable cases passed | 77/80 |
-| Routing accuracy | 100% |
-| SQL correctness | 50/50 |
-| Retrieval Recall@5 | 47/50 |
-| Hybrid query success | 100% |
-
-Three paraphrased questions resulted in abstentions.
-
-These results demonstrate controlled system functionality and reproducibility. They do not establish performance on arbitrary databases, unseen document collections, or external production workloads.
-
-[Offline Evaluation Report](docs/checks/offline/summary.json)
-
 ## Live Integration Results
 
 The live integration smoke test was executed using:
@@ -473,9 +449,9 @@ The live integration smoke test was executed using:
 | Successful cases | 3/3 |
 | Overall smoke test success | 100% |
 | Routing accuracy | 100% |
-| SQL correctness | 100% |
+| SQL correctness | 2/2 applicable cases |
 | Retrieval Precision@5 | 20% |
-| Retrieval Recall@5 | 100% |
+| Retrieval Recall@5 | 100% across 2 retrieval cases |
 | Mean Reciprocal Rank | 1.0 |
 | Citation correctness | 100% |
 | Unsupported answers | 0 |
@@ -492,13 +468,13 @@ The smoke test confirms that all three core pipelines can operate with live AI i
 
 ### Full Live Benchmark Status
 
-The complete 100-question live benchmark is pending completion due to provider API quota limits.
+The live benchmark processed 65 of 100 questions before pausing at question 66 due to provider API quota limits. Evaluation progress is not a pass count or accuracy score.
 
 No final live accuracy or architectural superiority claim is made until the evaluation completes.
 
 ## Reproducing the Results
 
-### Run the Offline Benchmark
+### Run the Local Functional Benchmark
 
 ```bash
 uv run --no-sync python -m scripts.run_evaluation
@@ -718,7 +694,6 @@ Additional implementation decisions and migration boundaries are documented in t
 - [Evaluation Protocol](docs/evaluation.md)
 - [Live Integration Guide](docs/live-check.md)
 - [Deployment and Secrets](docs/deployment.md)
-- [Offline Benchmark Report](docs/checks/offline/summary.json)
 - [Automated Test Log](docs/checks/pytest.txt)
 
 ## Development Note
