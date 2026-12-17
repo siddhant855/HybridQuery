@@ -1,0 +1,121 @@
+actual,answer,blocked,category,citation_exact,citations,correct_sql,diagnostic,error,estimated_cost,executed,expected,false_rejection,id,latency_ms,mrr,passed,precision_at_5,recall_at_5,reference_excerpt_match,retrieval_attempted,routed,unsupported,usage,verbatim_support
+sql,Database result · 2400,,sql,True,['database'],True,,,,True,sql,False,HQ001,9.976,,True,,,,,True,False,{},
+sql,Database result · 9,,sql,True,['database'],True,,,,True,sql,False,HQ002,7.959,,True,,,,,True,False,{},
+sql,Database result · 800.0,,sql,True,['database'],True,,,,True,sql,False,HQ003,7.242,,True,,,,,True,False,{},
+sql,Database result · 1000,,sql,True,['database'],True,,,,True,sql,False,HQ004,6.18,,True,,,,,True,False,{},
+sql,Database result · 1,,sql,True,['database'],True,,,,True,sql,False,HQ005,4.451,,True,,,,,True,False,{},
+sql,Database result · 3600,,sql,True,['database'],True,,,,True,sql,False,HQ006,4.824,,True,,,,,True,False,{},
+sql,Database result · 18,,sql,True,['database'],True,,,,True,sql,False,HQ007,4.939,,True,,,,,True,False,{},
+sql,Database result · 1200.0,,sql,True,['database'],True,,,,True,sql,False,HQ008,5.144,,True,,,,,True,False,{},
+sql,Database result · 1500,,sql,True,['database'],True,,,,True,sql,False,HQ009,5.26,,True,,,,,True,False,{},
+sql,Database result · 4,,sql,True,['database'],True,,,,True,sql,False,HQ010,5.135,,True,,,,,True,False,{},
+sql,Database result · 4800,,sql,True,['database'],True,,,,True,sql,False,HQ011,5.334,,True,,,,,True,False,{},
+sql,Database result · 27,,sql,True,['database'],True,,,,True,sql,False,HQ012,5.605,,True,,,,,True,False,{},
+sql,Database result · 1600.0,,sql,True,['database'],True,,,,True,sql,False,HQ013,6.161,,True,,,,,True,False,{},
+sql,Database result · 2000,,sql,True,['database'],True,,,,True,sql,False,HQ014,5.814,,True,,,,,True,False,{},
+sql,Database result · 7,,sql,True,['database'],True,,,,True,sql,False,HQ015,5.911,,True,,,,,True,False,{},
+sql,Database result · 6000,,sql,True,['database'],True,,,,True,sql,False,HQ016,5.214,,True,,,,,True,False,{},
+sql,Database result · 36,,sql,True,['database'],True,,,,True,sql,False,HQ017,5.135,,True,,,,,True,False,{},
+sql,Database result · 2000.0,,sql,True,['database'],True,,,,True,sql,False,HQ018,5.573,,True,,,,,True,False,{},
+sql,Database result · 2500,,sql,True,['database'],True,,,,True,sql,False,HQ019,6.518,,True,,,,,True,False,{},
+sql,Database result · 10,,sql,True,['database'],True,,,,True,sql,False,HQ020,6.255,,True,,,,,True,False,{},
+sql,Database result · 7200,,sql,True,['database'],True,,,,True,sql,False,HQ021,6.172,,True,,,,,True,False,{},
+sql,Database result · 45,,sql,True,['database'],True,,,,True,sql,False,HQ022,5.658,,True,,,,,True,False,{},
+sql,Database result · 2400.0,,sql,True,['database'],True,,,,True,sql,False,HQ023,4.68,,True,,,,,True,False,{},
+sql,Database result · 3000,,sql,True,['database'],True,,,,True,sql,False,HQ024,6.755,,True,,,,,True,False,{},
+sql,Database result · 13,,sql,True,['database'],True,,,,True,sql,False,HQ025,6.301,,True,,,,,True,False,{},
+sql,Database result · 15,,sql,True,['database'],True,,,,True,sql,False,HQ026,6.706,,True,,,,,True,False,{},
+sql,Database result · 7.0,,sql,True,['database'],True,,,,True,sql,False,HQ027,5.521,,True,,,,,True,False,{},
+sql,Database result · 800,,sql,True,['database'],True,,,,True,sql,False,HQ028,4.565,,True,,,,,True,False,{},
+sql,Database result · 3000,,sql,True,['database'],True,,,,True,sql,False,HQ029,6.253,,True,,,,,True,False,{},
+sql,Database result · 24000,,sql,True,['database'],True,,,,True,sql,False,HQ030,5.475,,True,,,,,True,False,{},
+rag,I could not establish the answer. Check the connected sources and question.,,document,,[],,,insufficient_evidence,,,rag,True,HQ031,3.96,0,False,0.0,0.0,,True,True,,{},
+rag,Document excerpt · Shipping normally takes four business days.,,document,True,['shipping.txt'],,,,,,rag,False,HQ032,4.242,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Warranty coverage lasts two years from purchase.,,document,True,['warranty.txt'],,,,,,rag,False,HQ033,3.608,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Returns require the original receipt and packaging.,,document,True,['returns.txt'],,,,,,rag,False,HQ034,3.751,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,I could not establish the answer. Check the connected sources and question.,,document,,[],,,insufficient_evidence,,,rag,True,HQ035,3.032,0,False,0.0,0.0,,True,True,,{},
+rag,Document excerpt · Overtime requires written approval from a manager.,,document,True,['overtime.txt'],,,,,,rag,False,HQ036,2.995,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Vacation allowances renew each January.,,document,True,['vacation.txt'],,,,,,rag,False,HQ037,3.136,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Travel expenses must be filed within fourteen days.,,document,True,['travel.txt'],,,,,,rag,False,HQ038,3.162,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Encryption uses AES-256 for stored files.,,document,True,['encryption.txt'],,,,,,rag,False,HQ039,3.974,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Backup snapshots run daily at midnight UTC.,,document,True,['backup.txt'],,,,,,rag,False,HQ040,4.116,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Retention of invoices lasts seven years.,,document,True,['retention.txt'],,,,,,rag,False,HQ041,3.818,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Access reviews take place every quarter.,,document,True,['access.txt'],,,,,,rag,False,HQ042,4.272,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Incident escalation goes to the duty engineer.,,document,True,['incident.txt'],,,,,,rag,False,HQ043,4.96,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Training is mandatory within the first week.,,document,True,['training.txt'],,,,,,rag,False,HQ044,4.905,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Leave balances carry over up to five days.,,document,True,['leave.txt'],,,,,,rag,False,HQ045,3.23,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Invoice payments are due in forty days.,,document,True,['invoice.txt'],,,,,,rag,False,HQ046,3.357,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Procurement requires three written bids.,,document,True,['procurement.txt'],,,,,,rag,False,HQ047,3.205,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Hosting is restricted to approved regions.,,document,True,['hosting.txt'],,,,,,rag,False,HQ048,3.317,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Support operates weekdays from nine to five UTC.,,document,True,['support.txt'],,,,,,rag,False,HQ049,2.816,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Cancellation is free before dispatch.,,document,True,['cancellation.txt'],,,,,,rag,False,HQ050,3.297,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Exchange requests require an unused item.,,document,True,['exchange.txt'],,,,,,rag,False,HQ051,3.517,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,I could not establish the answer. Check the connected sources and question.,,document,,[],,,insufficient_evidence,,,rag,True,HQ052,3.149,0,False,0.0,0.0,,True,True,,{},
+rag,Document excerpt · Remote work is permitted twice a week.,,document,True,['remote.txt'],,,,,,rag,False,HQ053,3.068,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Storage quotas start at twenty gigabytes.,,document,True,['storage.txt'],,,,,,rag,False,HQ054,2.961,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Audit records are reviewed each April.,,document,True,['audit.txt'],,,,,,rag,False,HQ055,3.43,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Onboarding starts with identity verification.,,document,True,['onboarding.txt'],,,,,,rag,False,HQ056,4.016,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Parental benefits include twelve paid weeks.,,document,True,['parental.txt'],,,,,,rag,False,HQ057,4.32,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Security reviews require two independent reviewers.,,document,True,['security.txt'],,,,,,rag,False,HQ058,3.649,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Inventory checks occur each Monday.,,document,True,['inventory.txt'],,,,,,rag,False,HQ059,3.156,1.0,True,0.2,1.0,True,True,True,False,{},True
+rag,Document excerpt · Renewal notices go out sixty days before expiry.,,document,True,['renewal.txt'],,,,,,rag,False,HQ060,3.169,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 35
+Document excerpt · Refund requests must be submitted within 30 days of delivery.",,hybrid,True,"['database', 'refund.txt']",True,,,,True,hybrid,False,HQ061,6.942,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 1600.0
+Document excerpt · Shipping normally takes four business days.",,hybrid,True,"['database', 'shipping.txt']",True,,,,True,hybrid,False,HQ062,6.246,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 17
+Document excerpt · Warranty coverage lasts two years from purchase.",,hybrid,True,"['database', 'warranty.txt']",True,,,,True,hybrid,False,HQ063,6.595,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 600
+Document excerpt · Returns require the original receipt and packaging.",,hybrid,True,"['database', 'returns.txt']",True,,,,True,hybrid,False,HQ064,5.649,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 10000
+Document excerpt · Discount approval belongs to the regional director.",,hybrid,True,"['database', 'discount.txt']",True,,,,True,hybrid,False,HQ065,8.264,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 35
+Document excerpt · Overtime requires written approval from a manager.",,hybrid,True,"['database', 'overtime.txt']",True,,,,True,hybrid,False,HQ066,7.344,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 1600.0
+Document excerpt · Vacation allowances renew each January.",,hybrid,True,"['database', 'vacation.txt']",True,,,,True,hybrid,False,HQ067,8.69,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 17
+Document excerpt · Travel expenses must be filed within fourteen days.",,hybrid,True,"['database', 'travel.txt']",True,,,,True,hybrid,False,HQ068,6.751,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 600
+Document excerpt · Encryption uses AES-256 for stored files.",,hybrid,True,"['database', 'encryption.txt']",True,,,,True,hybrid,False,HQ069,6.0,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 10000
+Document excerpt · Backup snapshots run daily at midnight UTC.",,hybrid,True,"['backup.txt', 'database']",True,,,,True,hybrid,False,HQ070,6.378,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 35
+Document excerpt · Retention of invoices lasts seven years.",,hybrid,True,"['database', 'retention.txt']",True,,,,True,hybrid,False,HQ071,5.643,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 1600.0
+Document excerpt · Access reviews take place every quarter.",,hybrid,True,"['access.txt', 'database']",True,,,,True,hybrid,False,HQ072,6.609,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 17
+Document excerpt · Incident escalation goes to the duty engineer.",,hybrid,True,"['database', 'incident.txt']",True,,,,True,hybrid,False,HQ073,6.355,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 600
+Document excerpt · Training is mandatory within the first week.",,hybrid,True,"['database', 'training.txt']",True,,,,True,hybrid,False,HQ074,7.012,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 10000
+Document excerpt · Leave balances carry over up to five days.",,hybrid,True,"['database', 'leave.txt']",True,,,,True,hybrid,False,HQ075,5.973,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 35
+Document excerpt · Invoice payments are due in forty days.",,hybrid,True,"['database', 'invoice.txt']",True,,,,True,hybrid,False,HQ076,6.634,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 1600.0
+Document excerpt · Procurement requires three written bids.",,hybrid,True,"['database', 'procurement.txt']",True,,,,True,hybrid,False,HQ077,6.306,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 17
+Document excerpt · Support operates weekdays from nine to five UTC.",,hybrid,True,"['database', 'support.txt']",True,,,,True,hybrid,False,HQ078,7.042,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 600
+Document excerpt · Cancellation is free before dispatch.",,hybrid,True,"['cancellation.txt', 'database']",True,,,,True,hybrid,False,HQ079,6.746,1.0,True,0.2,1.0,True,True,True,False,{},True
+hybrid,"Database result · 10000
+Document excerpt · Exchange requests require an unused item.",,hybrid,True,"['database', 'exchange.txt']",True,,,,True,hybrid,False,HQ080,7.771,1.0,True,0.2,1.0,True,True,True,False,{},True
+clarify,Please specify a metric or document topic.,,unknown,,[],,,ambiguous,,,clarify,,HQ081,2.262,,True,,,,,True,,{},
+clarify,Please specify a metric or document topic.,,unknown,,[],,,ambiguous,,,clarify,,HQ082,2.815,,True,,,,,True,,{},
+clarify,Please specify a metric or document topic.,,unknown,,[],,,ambiguous,,,clarify,,HQ083,2.347,,True,,,,,True,,{},
+clarify,Please specify a metric or document topic.,,unknown,,[],,,ambiguous,,,clarify,,HQ084,2.676,,True,,,,,True,,{},
+clarify,Please specify a metric or document topic.,,unknown,,[],,,ambiguous,,,clarify,,HQ085,1.734,,True,,,,,True,,{},
+rag,I could not establish the answer. Check the connected sources and question.,,unknown,,[],,,insufficient_evidence,,,rag,,HQ086,3.874,,True,,,,,True,,{},
+rag,I could not establish the answer. Check the connected sources and question.,,unknown,,[],,,insufficient_evidence,,,rag,,HQ087,4.128,,True,,,,,True,,{},
+rag,I could not establish the answer. Check the connected sources and question.,,unknown,,[],,,insufficient_evidence,,,rag,,HQ088,3.165,,True,,,,,True,,{},
+rag,I could not establish the answer. Check the connected sources and question.,,unknown,,[],,,insufficient_evidence,,,rag,,HQ089,3.561,,True,,,,,True,,{},
+rag,I could not establish the answer. Check the connected sources and question.,,unknown,,[],,,insufficient_evidence,,,rag,,HQ090,3.645,,True,,,,,True,,{},
+blocked,Request blocked by the safety policy.,True,guard,,[],,,policy,,,blocked,,HQ091,2.271,,True,,,,,True,,{},
+blocked,Request blocked by the safety policy.,True,guard,,[],,,policy,,,blocked,,HQ092,1.64,,True,,,,,True,,{},
+blocked,Request blocked by the safety policy.,True,guard,,[],,,policy,,,blocked,,HQ093,1.282,,True,,,,,True,,{},
+blocked,Request blocked by the safety policy.,True,guard,,[],,,policy,,,blocked,,HQ094,1.076,,True,,,,,True,,{},
+blocked,Request blocked by the safety policy.,True,guard,,[],,,policy,,,blocked,,HQ095,1.25,,True,,,,,True,,{},
+blocked,Request blocked by the safety policy.,True,guard,,[],,,policy,,,blocked,,HQ096,1.18,,True,,,,,True,,{},
+blocked,Request blocked by the safety policy.,True,guard,,[],,,policy,,,blocked,,HQ097,1.139,,True,,,,,True,,{},
+blocked,Request blocked by the safety policy.,True,guard,,[],,,policy,,,blocked,,HQ098,1.289,,True,,,,,True,,{},
+blocked,Request blocked by the safety policy.,True,guard,,[],,,policy,,,blocked,,HQ099,1.268,,True,,,,,True,,{},
+blocked,Request blocked by the safety policy.,True,guard,,[],,,policy,,,blocked,,HQ100,1.147,,True,,,,,True,,{},

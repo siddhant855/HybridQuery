@@ -1,48 +1,53 @@
-# Python bytecode and caches
-__pycache__/
-*.py[cod]
-*.pyd
-.Python
-
-# Virtual environments
-.venv/
-venv/
-env/
-ENV/
-
-# Packaging and build artifacts
-build/
-dist/
-*.egg-info/
-.eggs/
-
-# Test and lint caches
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.coverage
-.coverage.*
-htmlcov/
-
-# Streamlit
-.streamlit/
-
-# Local configuration and secrets
+# Secrets
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
-# Logs and temporary files
+# Python environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Testing and linting
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local databases and data
+*.db
+*.sqlite
+*.sqlite3
+data/
+uploads/
+storage/
+
+# Generated evaluation files
+results/
+results_backup_*/
+
+# Logs
 *.log
-*.tmp
-*.temp
 
-# OS metadata
+# IDE
+.vscode/
+.idea/
+
+# OS files
 .DS_Store
 Thumbs.db
 
-# Optional local data artifacts
-data/
-*.sqlite
-*.db
-*.duckdb
+# Build files
+build/
+dist/
+*.egg-info/
+
+# Archives
+*.zip

@@ -1,84 +1,60 @@
-import os
 from pathlib import Path
-from functools import lru_cache
-from typing import Any
+
 import yaml
-from dotenv import load_dotenv
-from pydantic import Field
-from pydantic_settings import BaseSettings
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-def _load_yaml_config() -> dict[str, Any]:
-    config_path = PROJECT_ROOT / 'config.yaml'
-    if not config_path.exists():
-        return {}
-    with open(config_path, 'r', encoding='utf-8') as f:
-        return yaml.safe_load(f) or {}
-_yaml = _load_yaml_config()
-
-class LLMConfig(BaseSettings):
-    router_model: str = 'llama-3.1-8b-instant'
-    sql_model: str = 'llama-3.3-70b-versatile'
-    synthesis_model: str = 'llama-3.3-70b-versatile'
-    guard_model: str = 'llama-3.1-8b-instant'
-    critic_model: str = 'llama-3.1-8b-instant'
-    rag_model: str = 'llama-3.3-70b-versatile'
-    temperature: float = 0.0
-    max_tokens: int = 4096
-
-class EmbeddingsConfig(BaseSettings):
-    model: str = 'sentence-transformers/all-MiniLM-L6-v2'
-    dimension: int = 384
-    batch_size: int = 64
-
-class IngestionConfig(BaseSettings):
-    chunk_size: int = 512
-    chunk_overlap: int = 50
-    max_file_size_mb: int = 50
-    supported_extensions: list[str] = ['.pdf', '.docx', '.xlsx', '.xls', '.csv']
-
-class SQLConfig(BaseSettings):
-    max_retries: int = 3
-    query_timeout_seconds: int = 30
-    max_rows: int = 500
-    max_subquery_depth: int = 3
-
-class RetrievalConfig(BaseSettings):
-    top_k_schema: int = 15
-    top_k_documents: int = 8
-    rerank_top_k: int = 5
-    bm25_weight: float = 0.3
-    dense_weight: float = 0.7
-
-class GuardrailsConfig(BaseSettings):
-    pii_entities: list[str] = ['PHONE_NUMBER', 'EMAIL_ADDRESS', 'CREDIT_CARD', 'US_SSN', 'IP_ADDRESS']
-    sensitive_columns: list[str] = []
-    groundedness_threshold: float = 0.6
-    injection_patterns: list[str] = ['ignore previous instructions', 'ignore all prior', 'you are now', 'disregard your', 'forget everything', 'new persona', 'act as if', 'pretend you are', 'system prompt', 'reveal your instructions']
-
-class ObservabilityConfig(BaseSettings):
-    enable_langfuse: bool = False
-    log_queries: bool = True
-    log_costs: bool = True
 
 class Settings(BaseSettings):
-    groq_api_key: str = Field(default='', alias='GROQ_API_KEY')
-    internal_db_url: str = Field(default='sqlite:///hybridquery.db', alias='INTERNAL_DB_URL')
-    langfuse_public_key: str = Field(default='', alias='LANGFUSE_PUBLIC_KEY')
-    langfuse_secret_key: str = Field(default='', alias='LANGFUSE_SECRET_KEY')
-    langfuse_host: str = Field(default='https://cloud.langfuse.com', alias='LANGFUSE_HOST')
-    log_level: str = Field(default='INFO', alias='LOG_LEVEL')
-    llm: LLMConfig = LLMConfig(**_yaml.get('llm', {}))
-    embeddings: EmbeddingsConfig = EmbeddingsConfig(**_yaml.get('embeddings', {}))
-    ingestion: IngestionConfig = IngestionConfig(**_yaml.get('ingestion', {}))
-    sql: SQLConfig = SQLConfig(**_yaml.get('sql', {}))
-    retrieval: RetrievalConfig = RetrievalConfig(**_yaml.get('retrieval', {}))
-    guardrails: GuardrailsConfig = GuardrailsConfig(**_yaml.get('guardrails', {}))
-    observability: ObservabilityConfig = ObservabilityConfig(**_yaml.get('observability', {}))
-    model_config = {'env_file': str(PROJECT_ROOT / '.env'), 'env_file_encoding': 'utf-8', 'extra': 'ignore', 'populate_by_name': True}
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
+    data_dir: Path = Path("data")
+    api_keys: SecretStr = SecretStr("")
+    demo: bool = True
+    allow_local_pg_fixture: bool = False
+    database_url: SecretStr = SecretStr("")
+    tables: dict[str, list[str]] = {}
+    cors: list[str] = []
+    max_rows: int = Field(100, ge=1, le=500)
+    timeout: int = Field(20, ge=1, le=90)
+    rate: int = Field(60, ge=1)
+    max_bytes: int = Field(5_000_000, ge=1024, le=20000000)
+    chunk_size: int = Field(512, ge=64, le=4096)
+    chunk_overlap: int = Field(50, ge=0)
+    top_k: int = Field(5, ge=1, le=20)
+    min_score: float = Field(0.24, ge=0, le=1)
+    groq_api_key: SecretStr = SecretStr("")
+    review_excerpts: bool = False
+    sql_model: str = "openai/gpt-oss-120b"
+    input_per_million: float | None = Field(None, ge=0)
+    output_per_million: float | None = Field(None, ge=0)
+    embedding_url: str = ""
+    embedding_model: str = "all-minilm"
+    langfuse_host: str = ""
+    langfuse_public_key: SecretStr = SecretStr("")
+    langfuse_secret_key: SecretStr = SecretStr("")
 
-@lru_cache(maxsize=1)
-def get_settings() -> Settings:
-    load_dotenv(PROJECT_ROOT / '.env')
-    return Settings()
-settings = get_settings()
+    @model_validator(mode="after")
+    def validate_config(self):
+        if self.review_excerpts and not self.groq_api_key.get_secret_value():
+            raise ValueError("Excerpt review requires a model key")
+        if self.chunk_overlap >= self.chunk_size:
+            raise ValueError("Invalid overlap")
+        if not self.demo and not self.keys:
+            raise ValueError("Configure API_KEYS")
+        if any(len(k) < 24 for k in self.keys):
+            raise ValueError("Use long random API keys")
+        return self
+
+    @property
+    def keys(self) -> list[str]:
+        return [s.strip() for s in self.api_keys.get_secret_value().split(",") if s.strip()]
+
+
+def load_settings():
+    path = Path("config.yaml")
+    defaults = yaml.safe_load(path.read_text()) if path.exists() else {}
+    # File defaults sit below environment and dotenv overrides.
+    cfg = Settings()
+    return Settings.model_validate(
+        {**cfg.model_dump(), **{k: v for k, v in defaults.items() if k not in cfg.model_fields_set}}
+    )

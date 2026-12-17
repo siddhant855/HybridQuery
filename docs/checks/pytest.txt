@@ -1,0 +1,44 @@
+........................................................................ [ 98%]
+.                                                                        [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                                   Stmts   Miss  Cover   Missing
+--------------------------------------------------------------------
+src/__init__.py                            0      0   100%
+src/agents/__init__.py                     0      0   100%
+src/agents/cost_logger.py                  4      0   100%
+src/agents/graph.py                      127      6    95%   23, 26, 82, 99, 164, 166
+src/agents/groundedness_critic.py         21      0   100%
+src/agents/router.py                      11      0   100%
+src/agents/sql_agent.py                   36      1    97%   40
+src/agents/sql_validator.py               31      2    94%   63, 67
+src/agents/state.py                       19      0   100%
+src/api/__init__.py                        0      0   100%
+src/api/main.py                          127      7    94%   51, 57-61, 102
+src/api/schemas.py                        25      0   100%
+src/config.py                             50      1    98%   39
+src/db/__init__.py                         0      0   100%
+src/db/connection_manager.py              41      9    78%   49-62, 88-91
+src/db/query_executor.py                  23      4    83%   13-14, 16-17
+src/db/vector_store.py                    37      0   100%
+src/evaluation/__init__.py                 0      0   100%
+src/evaluation/rag_eval.py                 6      0   100%
+src/evaluation/text_to_sql_eval.py         4      0   100%
+src/guardrails/__init__.py                 0      0   100%
+src/guardrails/column_denylist.py          3      0   100%
+src/guardrails/injection_detector.py       5      0   100%
+src/guardrails/pii_detector.py             4      0   100%
+src/ingestion/__init__.py                  0      0   100%
+src/ingestion/chunker.py                  83      5    94%   41, 49, 114-116
+src/ingestion/embedder.py                 31      0   100%
+src/ingestion/file_parser.py              51      4    92%   27, 43, 61, 67
+src/ingestion/pipeline.py                 32      3    91%   20, 27, 30
+src/services/__init__.py                   0      0   100%
+src/services/client.py                     5      0   100%
+src/services/model.py                     98      8    92%   58, 62, 68, 94, 100, 140-141, 147
+src/services/workspace.py                102     12    88%   38, 43-75, 109, 119-120, 122
+--------------------------------------------------------------------
+TOTAL                                    976     62    94%
+Required test coverage of 80% reached. Total coverage: 93.65%
+73 passed, 1 deselected in 7.65s

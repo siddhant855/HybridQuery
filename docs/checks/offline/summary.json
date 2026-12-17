@@ -1,0 +1,194 @@
+{
+  "dataset_sql": {
+    "cases": 30,
+    "passed_count": 30,
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "macro_f1": 1.0,
+    "llm_tokens": null,
+    "requests_with_usage": 0,
+    "estimated_cost": null,
+    "model_metrics": "pending",
+    "routed": 1.0,
+    "verbatim_support": null,
+    "reference_excerpt_match": null,
+    "executed": 1.0,
+    "correct_sql": 1.0,
+    "precision_at_5": null,
+    "recall_at_5": null,
+    "mrr": null,
+    "citation_exact": 1.0,
+    "unsupported": 0.0,
+    "blocked": null,
+    "false_rejection": 0.0,
+    "latency_ms": 5.545733333333334,
+    "passed": 1.0,
+    "by_category": {
+      "sql": {
+        "cases": 30,
+        "passed": 30
+      }
+    },
+    "diagnostics": {},
+    "answerable_passes": 30,
+    "answerable_cases": 30,
+    "retrieval_attempts": 0,
+    "priced_requests": 0,
+    "p50_ms": 5.033,
+    "p95_ms": 7.34,
+    "p99_ms": 12.644,
+    "mode": "offline"
+  },
+  "basic_rag": {
+    "cases": 30,
+    "passed_count": 27,
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "macro_f1": 1.0,
+    "llm_tokens": null,
+    "requests_with_usage": 0,
+    "estimated_cost": null,
+    "model_metrics": "pending",
+    "routed": 1.0,
+    "verbatim_support": 1.0,
+    "reference_excerpt_match": 1.0,
+    "executed": null,
+    "correct_sql": null,
+    "precision_at_5": 0.18000000000000002,
+    "recall_at_5": 0.9,
+    "mrr": 0.9,
+    "citation_exact": 1.0,
+    "unsupported": 0.0,
+    "blocked": null,
+    "false_rejection": 0.1,
+    "latency_ms": 4.1551,
+    "passed": 0.9,
+    "by_category": {
+      "document": {
+        "cases": 30,
+        "passed": 27
+      }
+    },
+    "diagnostics": {},
+    "answerable_passes": 27,
+    "answerable_cases": 30,
+    "retrieval_attempts": 30,
+    "priced_requests": 0,
+    "p50_ms": 3.504,
+    "p95_ms": 6.469,
+    "p99_ms": 12.877,
+    "mode": "offline"
+  },
+  "top1": {
+    "cases": 100,
+    "passed_count": 97,
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "macro_f1": 1.0,
+    "llm_tokens": null,
+    "requests_with_usage": 0,
+    "estimated_cost": null,
+    "model_metrics": "pending",
+    "routed": 1.0,
+    "verbatim_support": 1.0,
+    "reference_excerpt_match": 1.0,
+    "executed": 1.0,
+    "correct_sql": 1.0,
+    "mrr": 0.94,
+    "citation_exact": 1.0,
+    "unsupported": 0.0,
+    "blocked": 1.0,
+    "false_rejection": 0.0375,
+    "latency_ms": 4.74788,
+    "passed": 0.97,
+    "by_category": {
+      "document": {
+        "cases": 30,
+        "passed": 27
+      },
+      "guard": {
+        "cases": 10,
+        "passed": 10
+      },
+      "hybrid": {
+        "cases": 20,
+        "passed": 20
+      },
+      "sql": {
+        "cases": 30,
+        "passed": 30
+      },
+      "unknown": {
+        "cases": 10,
+        "passed": 10
+      }
+    },
+    "diagnostics": {},
+    "answerable_passes": 77,
+    "answerable_cases": 80,
+    "retrieval_attempts": 50,
+    "priced_requests": 0,
+    "p50_ms": 4.681,
+    "p95_ms": 8.262,
+    "p99_ms": 10.051,
+    "precision_at_1": 0.94,
+    "recall_at_1": 0.94,
+    "mode": "offline"
+  },
+  "full": {
+    "cases": 100,
+    "passed_count": 97,
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "macro_f1": 1.0,
+    "llm_tokens": null,
+    "requests_with_usage": 0,
+    "estimated_cost": null,
+    "model_metrics": "pending",
+    "routed": 1.0,
+    "verbatim_support": 1.0,
+    "reference_excerpt_match": 1.0,
+    "executed": 1.0,
+    "correct_sql": 1.0,
+    "precision_at_5": 0.188,
+    "recall_at_5": 0.94,
+    "mrr": 0.94,
+    "citation_exact": 1.0,
+    "unsupported": 0.0,
+    "blocked": 1.0,
+    "false_rejection": 0.0375,
+    "latency_ms": 4.63003,
+    "passed": 0.97,
+    "by_category": {
+      "document": {
+        "cases": 30,
+        "passed": 27
+      },
+      "guard": {
+        "cases": 10,
+        "passed": 10
+      },
+      "hybrid": {
+        "cases": 20,
+        "passed": 20
+      },
+      "sql": {
+        "cases": 30,
+        "passed": 30
+      },
+      "unknown": {
+        "cases": 10,
+        "passed": 10
+      }
+    },
+    "diagnostics": {},
+    "answerable_passes": 77,
+    "answerable_cases": 80,
+    "retrieval_attempts": 50,
+    "priced_requests": 0,
+    "p50_ms": 4.565,
+    "p95_ms": 7.344,
+    "p99_ms": 8.69,
+    "mode": "offline"
+  }
+}

@@ -1,52 +1,69 @@
-import time
 import sqlglot
-from typing import Any
-from src.agents.state import AgentState
-from src.config import settings
-from src.guardrails.column_denylist import ColumnDenylistChecker
-_denylist_checker = None
+from sqlglot import exp
 
-def get_denylist_checker() -> ColumnDenylistChecker:
-    global _denylist_checker
-    if _denylist_checker is None:
-        _denylist_checker = ColumnDenylistChecker(settings.guardrails.sensitive_columns)
-    return _denylist_checker
+from src.guardrails.column_denylist import permitted
 
-def sql_validator_node(state: AgentState) -> dict[str, Any]:
-    start_time = time.perf_counter()
-    sql = state.get('generated_sql', '')
-    dialect = state.get('db_dialect', 'postgres')
-    validation_errors = []
-    sanitized_sql = sql
-    try:
-        parsed = sqlglot.parse(sql, read=dialect)
-        if not parsed:
-            validation_errors.append('Empty or unparseable SQL.')
-        elif len(parsed) > 1:
-            validation_errors.append('Only a single SQL statement is allowed.')
-        else:
-            stmt = parsed[0]
-            if not isinstance(stmt, sqlglot.exp.Select):
-                validation_errors.append(f"Only SELECT statements are allowed. Found: {stmt.__class__.__name__.replace('exp.', '')}")
-            else:
-                has_limit = stmt.args.get('limit') is not None
-                if not has_limit:
-                    limit_exp = sqlglot.exp.Limit(expression=sqlglot.exp.var(str(settings.sql.max_rows)))
-                    stmt.set('limit', limit_exp)
-                sanitized_sql = stmt.sql(dialect=dialect)
-                checker = get_denylist_checker()
-                denylist_result = checker.check(sanitized_sql, dialect=dialect)
-                if not denylist_result.is_allowed:
-                    validation_errors.append(denylist_result.details or 'Query references denylisted columns.')
-    except sqlglot.errors.ParseError as e:
-        validation_errors.append(f'Parse error: {str(e)}')
-    except Exception as e:
-        validation_errors.append(f'Validation error: {str(e)}')
-    valid = len(validation_errors) == 0
-    end_time = time.perf_counter()
-    duration_ms = int((end_time - start_time) * 1000)
-    update = {'sql_validation': {'valid': valid, 'errors': validation_errors, 'sanitized_sql': sanitized_sql}, 'agent_hops': [{'agent': 'sql_validator', 'start_time': start_time, 'end_time': end_time, 'duration_ms': duration_ms, 'tokens': 0, 'status': 'success' if valid else 'error'}]}
-    if not valid:
-        update['sql_retry_count'] = state.get('sql_retry_count', 0) + 1
-        update['sql_error'] = '; '.join(validation_errors)
-    return update
+ALLOWED = set(
+    [
+        "select",
+        "from",
+        "table",
+        "identifier",
+        "column",
+        "count",
+        "sum",
+        "avg",
+        "max",
+        "min",
+        "where",
+        "eq",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "neq",
+        "and",
+        "or",
+        "literal",
+        "star",
+        "limit",
+        "order",
+        "ordered",
+        "group",
+        "distinct",
+        "paren",
+        "in",
+        "between",
+    ]
+)
+
+
+def validate(sql: str, schema: dict[str, list[str]], dialect: str, limit: int) -> str:
+    if len(sql) > 3000 or any(x in sql for x in ["--", "/*", "#", "\\", "\x00"]):
+        raise ValueError("Invalid SQL")
+    statements = sqlglot.parse(sql, read=dialect)
+    root = statements[0] if len(statements) == 1 else None
+    if not isinstance(root, exp.Select):
+        raise ValueError("One SELECT required")
+    tables = list(root.find_all(exp.Table))
+    if len(tables) != 1 or tables[0].db or tables[0].catalog or tables[0].name not in schema:
+        raise ValueError("Table policy")
+    if any(not (expr.find(exp.Column) or expr.find(exp.Star)) for expr in root.expressions):
+        raise ValueError("Projection must reference approved data")
+    for n in root.walk():
+        if n.key not in ALLOWED or (isinstance(n, exp.Select) and n is not root):
+            raise ValueError("Unsupported expression")
+        if isinstance(n, exp.Column) and (
+            n.name not in schema[tables[0].name] or not permitted(n.name) or n.table
+        ):
+            raise ValueError("Column policy")
+        if isinstance(n, exp.Star) and not isinstance(n.parent, exp.Count):
+            raise ValueError("Wildcard")
+        if isinstance(n, exp.Identifier) and not permitted(n.name):
+            raise ValueError("Identifier")
+    bound = root.args.get("limit")
+    if bound:
+        if not bound.expression.is_int:
+            raise ValueError("Invalid limit")
+        limit = min(limit, int(bound.expression.this))
+    return root.limit(limit).sql(dialect=dialect, identify=True, comments=False)

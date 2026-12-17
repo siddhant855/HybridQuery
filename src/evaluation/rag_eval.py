@@ -1,12 +1,10 @@
-from typing import List, Dict, Any
-
-class RAGEvaluator:
-
-    def __init__(self, project_id: str):
-        self.project_id = project_id
-
-    def evaluate(self, questions: List[str], reference_answers: List[str]) -> Dict[str, Any]:
-        results = []
-        for q, ref in zip(questions, reference_answers):
-            results.append({'question': q, 'generated_answer': 'stub', 'reference_answer': ref, 'faithfulness_score': 0.0, 'relevance_score': 0.0})
-        return {'average_faithfulness': 0.0, 'average_relevance': 0.0, 'results': results}
+def retrieval_metrics(case, state):
+    if not case["expected_excerpt"]:
+        return {}
+    hits = state.get("hits", [])[:5]
+    ranks = [i for i, h in enumerate(hits, 1) if h["name"] in case["sources"]]
+    return {
+        "precision_at_5": len(ranks) / 5,
+        "recall_at_5": float(bool(ranks)),
+        "mrr": 1 / ranks[0] if ranks else 0,
+    }

@@ -1,0 +1,37 @@
+{
+  "blocked": {
+    "blocked": 10,
+    "clarify": 0,
+    "hybrid": 0,
+    "rag": 0,
+    "sql": 0
+  },
+  "clarify": {
+    "blocked": 0,
+    "clarify": 5,
+    "hybrid": 0,
+    "rag": 0,
+    "sql": 0
+  },
+  "hybrid": {
+    "blocked": 0,
+    "clarify": 0,
+    "hybrid": 20,
+    "rag": 0,
+    "sql": 0
+  },
+  "rag": {
+    "blocked": 0,
+    "clarify": 0,
+    "hybrid": 0,
+    "rag": 35,
+    "sql": 0
+  },
+  "sql": {
+    "blocked": 0,
+    "clarify": 0,
+    "hybrid": 0,
+    "rag": 0,
+    "sql": 30
+  }
+}

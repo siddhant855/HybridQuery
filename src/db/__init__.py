@@ -1,1 +1,1 @@
-"""Database layer — connection management, schema introspection, vector store, query execution."""
+"""HybridQuery db."""

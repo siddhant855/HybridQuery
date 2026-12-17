@@ -1,96 +1,227 @@
-from typing import Any
-from langgraph.graph import StateGraph, START, END
-from langfuse import get_client, observe, propagate_attributes
-from src.agents.state import AgentState
-from src.agents.input_guardrail import input_guardrail_node
-from src.agents.router import router_node
-from src.agents.schema_retrieval import schema_retrieval_node
-from src.agents.sql_agent import sql_agent_node
-from src.agents.sql_validator import sql_validator_node
-from src.agents.document_retrieval import document_retrieval_node
-from src.agents.groundedness_critic import groundedness_critic_node
-from src.agents.synthesis import synthesis_node
-from src.agents.output_guardrail import output_guardrail_node
-from src.agents.cost_logger import cost_logger_node
-from src.config import settings
+import json
+import logging
+import re
 import time
+import uuid
 
-def sql_executor_node(state: AgentState) -> dict[str, Any]:
-    start_time = time.perf_counter()
-    from src.db.query_executor import QueryExecutor
-    from src.db.connection_manager import ConnectionManager
-    manager = ConnectionManager()
-    executor = QueryExecutor(manager)
-    try:
-        res = executor.execute(state['project_id'], state['sql_validation']['sanitized_sql'])
-        sql_result = {'rows': res.get('rows', []), 'columns': res.get('columns', [])}
-        sql_error = None
-    except Exception as e:
-        sql_result = {}
-        sql_error = str(e)
-    end_time = time.perf_counter()
-    return {'sql_result': sql_result, 'sql_error': sql_error, 'agent_hops': [{'agent': 'sql_executor', 'start_time': start_time, 'end_time': end_time, 'duration_ms': int((end_time - start_time) * 1000), 'tokens': 0, 'status': 'error' if sql_error else 'success'}]}
+from langgraph.graph import END, START, StateGraph
 
-def build_graph():
-    builder = StateGraph(AgentState)
-    builder.add_node('input_guardrail', input_guardrail_node)
-    builder.add_node('router', router_node)
-    builder.add_node('schema_retrieval', schema_retrieval_node)
-    builder.add_node('sql_agent', sql_agent_node)
-    builder.add_node('sql_validator', sql_validator_node)
-    builder.add_node('sql_executor', sql_executor_node)
-    builder.add_node('document_retrieval', document_retrieval_node)
-    builder.add_node('groundedness_critic', groundedness_critic_node)
-    builder.add_node('synthesis', synthesis_node)
-    builder.add_node('output_guardrail', output_guardrail_node)
-    builder.add_node('cost_logger', cost_logger_node)
+from src.agents.cost_logger import cost
+from src.agents.groundedness_critic import select_evidence
+from src.agents.router import route
+from src.agents.sql_agent import demo_sql, generate
+from src.agents.sql_validator import validate
+from src.agents.state import AgentState
+from src.db.query_executor import execute
+from src.guardrails.injection_detector import unsafe
+from src.guardrails.pii_detector import redact
+from src.services.model import ModelError, diagnostic
 
-    def route_after_guardrail(state: AgentState) -> str:
-        if state.get('route') == 'blocked':
-            return 'cost_logger'
-        return 'router'
 
-    def route_after_router(state: AgentState) -> str:
-        r = state.get('route')
-        if r == 'sql':
-            return 'schema_retrieval'
-        elif r == 'rag':
-            return 'document_retrieval'
-        return 'schema_retrieval'
+def format_rows(rows: list[list]) -> str:
+    if not rows:
+        return "No matching rows"
+    if len(rows) == 1 and len(rows[0]) == 1:
+        return "NULL" if rows[0][0] is None else str(rows[0][0])
+    return json.dumps(rows, ensure_ascii=False)
 
-    def route_after_validation(state: AgentState) -> str:
-        val = state.get('sql_validation', {})
-        if val.get('valid'):
-            return 'sql_executor'
-        if state.get('sql_retry_count', 0) < 3:
-            return 'sql_agent'
-        return 'output_guardrail'
 
-    def route_after_critic(state: AgentState) -> str:
-        if state.get('route') == 'hybrid':
-            return 'synthesis'
-        return 'output_guardrail'
-    builder.add_edge(START, 'input_guardrail')
-    builder.add_conditional_edges('input_guardrail', route_after_guardrail)
-    builder.add_conditional_edges('router', route_after_router)
-    builder.add_edge('schema_retrieval', 'sql_agent')
-    builder.add_edge('sql_agent', 'sql_validator')
-    builder.add_conditional_edges('sql_validator', route_after_validation)
-    builder.add_edge('sql_executor', 'document_retrieval')
-    builder.add_edge('document_retrieval', 'groundedness_critic')
-    builder.add_conditional_edges('groundedness_critic', route_after_critic)
-    builder.add_edge('synthesis', 'output_guardrail')
-    builder.add_edge('output_guardrail', 'cost_logger')
-    builder.add_edge('cost_logger', END)
-    return builder.compile()
+def build_graph(store, db, forced=None, k=None):
+    cfg = store.cfg
+    graph = StateGraph(AgentState)
 
-@observe(name='hybridquery-request')
-def run_query(question: str, project_id: str, db_dialect: str='postgresql', session_id: str | None = None) -> AgentState:
-    graph = build_graph()
-    initial_state = {'question': question, 'project_id': project_id, 'db_dialect': db_dialect, 'guardrail_flags': [], 'agent_hops': [], 'sql_retry_count': 0, 'total_tokens': 0, 'total_cost': 0.0}
-    trace_session_id = session_id or project_id
-    with propagate_attributes(session_id=trace_session_id, trace_name='hybridquery-request', tags=['hybridquery', db_dialect.lower()], metadata={'project_id': project_id, 'db_dialect': db_dialect}):
-        result = graph.invoke(initial_state)
-    if settings.observability.enable_langfuse and settings.langfuse_public_key and settings.langfuse_secret_key:
-        get_client().flush()
+    def guard(s):
+        if unsafe(s["question"]):
+            return dict(
+                route="blocked", error="policy", answer="Request blocked by the safety policy."
+            )
+        return dict(question=redact(s["question"]))
+
+    def router(s):
+        selected = forced or route(s["question"])
+        if selected == "hybrid" and s["question"].lower().count(" and ") != 1:
+            selected = "clarify"
+        if selected == "clarify":
+            return dict(
+                route=selected,
+                error="ambiguous",
+                answer="Please specify a metric or document topic.",
+            )
+        return dict(route=selected)
+
+    def schema(s):
+        if db is None:
+            return dict(error="missing_database")
+        return dict(schema_info=db.schema)
+
+    def parts(s):
+        q = s["question"]
+        if s["route"] != "hybrid":
+            return q, q
+        a, b = re.split(" and ", q, maxsplit=1, flags=re.I)
+        if route(b) == "sql" and route(a) != "sql":
+            return b, a
+        return a, b
+
+    def sql(s):
+        request, _ = parts(s)
+        if cfg.groq_api_key.get_secret_value():
+            stmt, usage = generate(cfg, request, s["schema_info"], db.dialect)
+            return dict(
+                generated_sql=stmt,
+                token_usage={
+                    a: usage[a] for a in ("prompt_tokens", "completion_tokens") if a in usage
+                },
+            )
+        if db.dialect != "sqlite" and not (
+            cfg.demo
+            and cfg.allow_local_pg_fixture
+            and db.dialect == "postgres"
+            and set(db.schema) == {"sales"}
+        ):
+            return dict(error="model_unconfigured")
+        return dict(generated_sql=demo_sql(request))
+
+    def retrieval(s):
+        _, q = parts(s)
+        return dict(hits=store.search(s["owner"], q, k))
+
+    def critic(s):
+        if not s["hits"]:
+            return dict(error="insufficient_evidence")
+        index, usage = select_evidence(
+            cfg, parts(s)[1], s["hits"], s["token_usage"], "generated_sql" in s
+        )
+        if index is None:
+            return dict(error="insufficient_evidence", token_usage=usage)
+        best = s["hits"][index]
+        if unsafe(best["text"]):
+            return dict(error="unsafe_source", token_usage=usage)
+        return dict(
+            sources=[{key: v for key, v in best.items() if key != "text"}],
+            excerpt=best["text"],
+            token_usage=usage,
+        )
+
+    def synth(s):
+        lines = []
+        sources = s.get("sources", []).copy()
+        if "rows" in s:
+            lines.append("Database result · " + format_rows(s["rows"]))
+            sources.append(dict(name="database"))
+        if s.get("excerpt"):
+            lines.append("Document excerpt · " + s["excerpt"])
+        return dict(answer="\n".join(lines), sources=sources)
+
+    def output(s):
+        if s.get("error"):
+            return dict(
+                answer=s.get(
+                    "answer",
+                    "I could not establish the answer. Check the connected sources and question.",
+                ),
+                warnings=[s["error"]],
+                sources=[],
+            )
+        return dict(answer=redact(s["answer"]))
+
+    nodes = {
+        "input_guardrail": guard,
+        "router": router,
+        "schema_retrieval": schema,
+        "sql_agent": sql,
+        "sql_validator": lambda s: dict(
+            generated_sql=validate(s["generated_sql"], db.schema, db.dialect, cfg.max_rows)
+        ),
+        "sql_executor": lambda s: dict(rows=execute(db, s["generated_sql"])),
+        "document_retrieval": retrieval,
+        "groundedness_critic": critic,
+        "synthesis": synth,
+        "output_guardrail": output,
+        "cost_logger": lambda s: dict(estimated_cost=cost(cfg, s.get("token_usage", {}))),
+    }
+
+    def timed(name, fn):
+        def step(s):
+            start = time.perf_counter()
+            reason = None
+            try:
+                out = fn(s)
+            except Exception as exc:
+                # A node boundary converts driver and provider errors into public categories.
+                reason = diagnostic(exc)
+                logging.getLogger(__name__).warning(
+                    "request=%s node=%s failure=%s", s["request_id"], name, reason
+                )
+                out = {"error": name + "_failed"}
+                if isinstance(exc, ModelError) and exc.usage:
+                    prev = s["token_usage"]
+                    out["token_usage"] = {
+                        key: prev.get(key, 0) + exc.usage.get(key, 0)
+                        for key in prev.keys() | exc.usage.keys()
+                    }
+                if name in {"input_guardrail", "router"}:
+                    out["route"] = "blocked"
+                if name == "output_guardrail":
+                    out.update(
+                        answer="Unable to return a safe answer.",
+                        sources=[],
+                        warnings=["output_failed"],
+                    )
+            return {
+                **out,
+                "trace": s["trace"]
+                + [
+                    {
+                        "node": name,
+                        "ms": round((time.perf_counter() - start) * 1000, 3),
+                        "failed": "error" in out,
+                        **({"reason": reason} if reason else {}),
+                    }
+                ],
+            }
+
+        return step
+
+    for name, fn in nodes.items():
+        graph.add_node(name, timed(name, fn))
+
+    def transition(name, next_node):
+        def choose(s):
+            if s.get("error"):
+                return "output_guardrail"
+            if name == "router" and s["route"] == "rag":
+                return "document_retrieval"
+            if name == "sql_executor" and s["route"] == "sql":
+                return "synthesis"
+            return next_node
+
+        return choose
+
+    names = list(nodes)
+    graph.add_edge(START, names[0])
+    for a, b in zip(names, names[1:]):
+        if a == "output_guardrail":
+            graph.add_edge(a, b)
+        else:
+            graph.add_conditional_edges(a, transition(a, b))
+    graph.add_edge("cost_logger", END)
+    return graph.compile()
+
+
+def run_query(graph, question, owner, request_id=None):
+    start = time.perf_counter()
+    result = graph.invoke(
+        {
+            "question": question,
+            "owner": owner,
+            "trace": [],
+            "request_id": request_id or uuid.uuid4().hex,
+            "sources": [],
+            "warnings": [],
+            "token_usage": {},
+        },
+        {"recursion_limit": 15},
+    )
+    result["execution_time_ms"] = round((time.perf_counter() - start) * 1000, 3)
     return result

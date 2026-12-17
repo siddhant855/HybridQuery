@@ -1,32 +1,21 @@
-from __future__ import annotations
-from typing import Any, Literal, TypedDict
+from typing import Literal, TypedDict
+
 
 class AgentState(TypedDict, total=False):
     question: str
-    project_id: str
-    db_dialect: str
-    input_safe: bool
-    input_redacted: str
-    guardrail_flags: list[dict[str, Any]]
-    route: Literal['sql', 'rag', 'hybrid', 'blocked']
-    relevant_schema: list[dict[str, Any]]
-    schema_text: str
+    request_id: str
+    owner: str
+    route: Literal["sql", "rag", "hybrid", "clarify", "blocked"]
+    schema_info: dict
     generated_sql: str
-    sql_validation: dict[str, Any]
-    sql_result: dict[str, Any]
-    sql_retry_count: int
-    sql_error: str
-    retrieved_chunks: list[dict[str, Any]]
-    rag_answer: str
-    groundedness_score: float
-    groundedness_issues: list[str]
-    final_answer: str
-    citations: list[dict[str, Any]]
-    sql_provenance: dict[str, Any]
-    output_safe: bool
-    output_redacted: str
-    trace_id: str
-    agent_hops: list[dict[str, Any]]
-    total_tokens: int
-    total_cost: float
+    rows: list
+    excerpt: str
+    hits: list[dict]
+    sources: list[dict]
+    answer: str
+    warnings: list[str]
     error: str
+    trace: list[dict]
+    token_usage: dict
+    estimated_cost: float | None
+    execution_time_ms: float

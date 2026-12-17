@@ -1,1 +1,1 @@
-"""Evaluation harness — text-to-SQL accuracy, RAGAS, hybrid, guardrail evals."""
+"""HybridQuery evaluation."""

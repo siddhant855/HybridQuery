@@ -1,0 +1,32 @@
+# Disposable local demo. The server listens only on a private shared Unix socket.
+services:
+  backend:
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ALLOW_LOCAL_PG_FIXTURE: "true"
+      DATABASE_URL: postgresql://hq_reader@/postgres?host=/var/run/postgresql
+      TABLES: '{"sales":["region","product","revenue","units","sold_on","note"]}'
+    volumes:
+      - socket:/var/run/postgresql:ro
+  postgres:
+    image: postgres:16
+    command: ["postgres", "-c", "listen_addresses=", "-c", "unix_socket_directories=/var/run/postgresql"]
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+    secrets: [pg_password]
+    volumes:
+      - socket:/var/run/postgresql
+      - ./scripts/postgres_demo.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
+      - ./scripts/postgres_auth.sh:/docker-entrypoint-initdb.d/20-auth.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hq_reader -d postgres && psql -U hq_reader -d postgres -c 'SELECT units FROM sales LIMIT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+volumes:
+  socket:
+secrets:
+  pg_password:
+    file: ./private/pg-password.txt

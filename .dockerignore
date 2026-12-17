@@ -1,0 +1,16 @@
+*
+!README.md
+!pyproject.toml
+!uv.lock
+!config.yaml
+!src/
+!src/**
+!scripts/
+!scripts/**
+!examples/
+!examples/policies.json
+!benchmarks/
+!benchmarks/questions.json
+!streamlit_app.py
+**/__pycache__/
+**/*.pyc
